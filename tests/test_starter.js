@@ -1,0 +1,11 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync('index.html', 'utf8');
+const app = fs.readFileSync('js/app.js', 'utf8');
+const order = fs.readFileSync('js/order.js', 'utf8');
+const tests = [['12 страв із ID', (app.match(/id\s*:\s*['"]dish-\d+['"]/g) || []).length === 12], ['Чотири фільтри', ['searchInput', 'categoryFilter', 'priceFilter', 'vegetarianFilter'].every(x => app.includes(x))], ['Делегування подій', /resultsElement\.addEventListener\(\s*['"]click['"]/.test(app)], ['Кнопка Замовити', /orderButton\.textContent\s*=\s*['"]Замовити['"]/.test(app)], ['Вибір страви за ID з меню', /loadedMenu\.find\(item => item\.id === button\.dataset\.dishId\)/.test(app) && /window\.CanteenOrder\.selectDish\(dish\)/.test(app)], ['Відображення назви й ціни страви', /selectedDishInput\.value = dish\.name/.test(order) && /orderPrice\.textContent = `Ціна за порцію: \$\{dish\.price\} грн`/.test(order)], ['Очищення помилки вибору страви', /setFieldError\('selectedDish', ''\)/.test(order)], ['Валідація імені після trim', /studentNameInput\.value\.trim\(\)\.length < 2/.test(order)], ['Валідація класу й кількості', /!studentClassInput\.value/.test(order) && /isValidQuantity\(quantityInput\.value\)/.test(order)], ['Повідомлення і submit-перевірка', /setFieldError\('quantity', 'Вкажіть ціле число від 1 до 5\.'\)/.test(order) && /if \(!validateOrder\(\)\)/.test(order)], ['Підрахунок загальної вартості', order.includes('selectedDish.price * Number(quantityInput.value)')], ['Повідомлення успіху, сума й скидання при редагуванні', /Дані перевірено\. Навчальне замовлення сформовано\. Замовлення не надіслано\./.test(order) && order.includes('Загальна вартість: ${total} грн.') && order.includes("orderSummary.textContent = '';")], ['Семантична форма', html.includes('<form id="orderForm"')], ['Поля форми', ['studentName', 'studentClass', 'selectedDish', 'quantity', 'comment'].every(x => html.includes('id="' + x + '"'))], ['Обов’язкова самостійна функція', order.includes('function isValidQuantity(value)')], ['Немає реального надсилання', !order.includes('fetch(')], ['Підключено order.js', html.includes('src="js/order.js"')]];
+for (const [name, ok] of tests) {
+    console.log(ok ? 'PASS' : 'FAIL', name);
+    assert.ok(ok, name);
+}
+console.log(`${tests.length}/${tests.length} структурних перевірок пройдено`);
